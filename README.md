@@ -1,0 +1,98 @@
+# csv2map
+
+Geocodifique um CSV de endereços em coordenadas e CEP, e visualize-os em um mapa interativo.
+
+**Pipeline:** CSV de endereços → `csv2map batch` → CSV enriquecido → `csv2map map` → mapa HTML
+
+---
+
+## Configuração
+
+```bash
+# Instalar o pacote e suas dependências
+pip install -e .
+
+# Adicionar o token do Mapbox ao .env (obtenha em account.mapbox.com/tokens)
+cp .env.example .env
+# edite o .env e cole seu token
+```
+
+---
+
+## Uso
+
+### 1. Prepare o CSV de entrada
+
+Basta uma única coluna com o texto do endereço:
+
+```
+address
+"Rua Lauro Linhares, 2123, Trindade, Florianópolis"
+"Av. Beira-Mar Norte, 500, Florianópolis"
+```
+
+### 2. Geocodificar
+
+```bash
+csv2map batch input.csv --country br
+```
+
+O resultado é salvo em `output/input_YYYYMMDD_HHMMSS.csv`.
+
+| Opção | Descrição |
+|---|---|
+| `--column` | Nome da coluna de endereços (padrão: primeira coluna) |
+| `--country` | Restringir resultados a um país, ex: `br`, `fr`, `us` |
+| `--lat` / `--lon` | Viesar resultados para uma coordenada específica |
+| `--delay` | Segundos entre requisições (padrão: `0.11` ≈ 550 req/min) |
+| `--output` | Caminho de saída personalizado |
+
+### 3. Visualizar
+
+```bash
+csv2map map output/input_YYYYMMDD_HHMMSS.csv
+```
+
+Abre um mapa HTML interativo no navegador. Também salvo em `output/`.
+
+| Opção | Descrição |
+|---|---|
+| `--no-cluster` | Desativar agrupamento de marcadores |
+| `--no-browser` | Salvar o HTML sem abrir no navegador |
+| `--output` | Caminho de saída personalizado |
+
+---
+
+## Geocodificar um único endereço
+
+```bash
+csv2map geocode "Rua Felipe Schmidt, 1, Florianópolis" --country br
+```
+
+---
+
+## Colunas de saída
+
+O CSV geocodificado mantém todas as colunas originais e adiciona:
+
+| Coluna | Descrição |
+|---|---|
+| `gc_full_address` | Endereço completo normalizado |
+| `gc_street` | Logradouro |
+| `gc_neighborhood` | Bairro |
+| `gc_postcode` | CEP |
+| `gc_city` | Município |
+| `gc_state` | Estado |
+| `gc_country` | País |
+| `gc_latitude` / `gc_longitude` | Coordenadas |
+| `gc_type` | Tipo do resultado (`address`, `street`, `poi`, …) |
+| `gc_confidence` | Confiança do match do Mapbox |
+| `gc_error` | Vazio se bem-sucedido; mensagem de erro caso contrário |
+
+---
+
+## Observações
+
+- O plano gratuito do Mapbox permite **100.000 requisições/mês**. Acompanhe o uso em `account.mapbox.com`.
+- Linhas que falham na geocodificação são mantidas no CSV de saída com `gc_error` preenchido — aparecem como marcadores vermelhos no mapa.
+- Para arquivos grandes, aumente o `--delay` para respeitar os limites de taxa da API.

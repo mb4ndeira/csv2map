@@ -1,5 +1,14 @@
 .env
 __pycache__/
 *.pyc
+*.pyo
 *.csv
 !sample_addresses.csv
+.python-version
+output/
+
+# packaging
+*.egg-info/
+dist/
+build/
+.eggs/
