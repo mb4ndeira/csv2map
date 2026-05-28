@@ -2,7 +2,7 @@
 
 Geocodifique um CSV de endereços em coordenadas e CEP, e visualize-os em um mapa interativo.
 
-**Pipeline:** CSV de endereços → `csv2map batch` → CSV enriquecido → `csv2map map` → mapa HTML
+**Pipeline:** CSV ou XLSX de endereços → `csv2map batch` → CSV/XLSX enriquecido → `csv2map map` → mapa HTML
 
 ---
 
@@ -21,9 +21,9 @@ cp .env.example .env
 
 ## Uso
 
-### 1. Prepare o CSV de entrada
+### 1. Prepare o arquivo de entrada
 
-Basta uma única coluna com o texto do endereço:
+Basta uma única coluna com o texto do endereço. Aceita `.csv` ou `.xlsx`:
 
 ```
 address
@@ -35,17 +35,19 @@ address
 
 ```bash
 csv2map batch input.csv --country br
+csv2map batch input.xlsx --country br
 ```
 
-O resultado é salvo em `output/input_YYYYMMDD_HHMMSS.csv`.
+O resultado é salvo em `output/` com o mesmo formato do arquivo de entrada. Para forçar outro formato use `--output result.xlsx`.
 
 | Opção | Descrição |
 |---|---|
 | `--column` | Nome da coluna de endereços (padrão: primeira coluna) |
 | `--country` | Restringir resultados a um país, ex: `br`, `fr`, `us` |
 | `--lat` / `--lon` | Viesar resultados para uma coordenada específica |
+| `--skip-empty` | Ignorar linhas com endereço vazio em vez de interromper |
 | `--delay` | Segundos entre requisições (padrão: `0.11` ≈ 550 req/min) |
-| `--output` | Caminho de saída personalizado |
+| `--output` | Caminho de saída (`.csv` ou `.xlsx`) |
 
 ### 3. Visualizar
 

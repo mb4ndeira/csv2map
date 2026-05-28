@@ -2,13 +2,14 @@ annotated-types==0.7.0
 branca==0.8.2
 certifi==2026.5.20
 charset-normalizer==3.4.7
-# Editable Git install with no remote (csv2map==0.1.0)
--e /Users/mbandeira/workspace/maps
+-e git+ssh://git@github.com/mb4ndeira/csv2map.git@5532a30bbf93a1cff0194149381278b4bd997729#egg=csv2map
+et_xmlfile==2.0.0
 folium==0.20.0
 idna==3.17
 Jinja2==3.1.6
 MarkupSafe==3.0.3
 numpy==2.4.6
+openpyxl==3.1.5
 pydantic==2.13.4
 pydantic_core==2.46.4
 requests==2.34.2

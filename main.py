@@ -4,7 +4,7 @@ csv2map — geocodifique endereços e visualize em mapas interativos.
 Comandos:
     csv2map geocode "Rua X, 123, Florianópolis" --country br
     csv2map batch input.csv --country br
-    csv2map batch input.csv --column address --country br
+    csv2map batch input.xlsx --country br --output result.xlsx
     csv2map map output/file.csv
 """
 
@@ -17,49 +17,49 @@ load_dotenv()
 
 
 def cmd_geocode(args):
-    from src.geocoding.api import geocode_one
+    from src.use_cases.geocode_single import run
 
     query = " ".join(args.query)
     proximity = f"{args.lon},{args.lat}" if (args.lat and args.lon) else "ip"
-    result = geocode_one(query, country=args.country, proximity=proximity)
+    result = run(query, country=args.country, proximity=proximity)
 
-    if result["gc_error"]:
-        print(f"Erro: {result['gc_error']}")
+    if result.gc_error:
+        print(f"Erro: {result.gc_error}")
         sys.exit(1)
 
-    print(f"Nome:        {result['gc_name']}")
-    print(f"Endereço:    {result['gc_full_address']}")
-    print(f"CEP:         {result['gc_postcode']}")
-    print(f"Cidade:      {result['gc_city']}")
-    print(f"Latitude:    {result['gc_latitude']}")
-    print(f"Longitude:   {result['gc_longitude']}")
-    print(f"Tipo:        {result['gc_type']}")
-    print(f"Confiança:   {result['gc_confidence']}")
+    print(f"Nome:        {result.gc_name}")
+    print(f"Endereço:    {result.gc_full_address}")
+    print(f"CEP:         {result.gc_postcode}")
+    print(f"Cidade:      {result.gc_city}")
+    print(f"Latitude:    {result.gc_latitude}")
+    print(f"Longitude:   {result.gc_longitude}")
+    print(f"Tipo:        {result.gc_type}")
+    print(f"Confiança:   {result.gc_confidence}")
 
 
 def cmd_batch(args):
-    from src.geocoding.batch import batch_geocode
+    from src.use_cases.geocode_batch import run
 
     proximity = f"{args.lon},{args.lat}" if (args.lat and args.lon) else "ip"
-    output = args.output or make_output_path(args.input, "csv")
+    output = args.output or make_output_path(args.input)
 
-    batch_geocode(
+    run(
         input_path=args.input,
-        address_column=args.column,
         output_path=output,
+        address_column=args.column,
         country=args.country,
         proximity=proximity,
         delay=args.delay,
+        skip_empty=args.skip_empty,
     )
 
 
-
 def cmd_map(args):
-    from src.visualization.map import visualize
+    from src.use_cases.render_map import run
 
-    output = args.output or make_output_path(args.input, "html")
+    output = args.output or make_output_path(args.input, ext="html")
 
-    visualize(
+    run(
         input_path=args.input,
         output_path=output,
         address_col=args.address_col,
@@ -83,22 +83,23 @@ def main():
     p_geocode.add_argument("--lon", type=float, help="Longitude de viés de proximidade")
 
     # --- batch ---
-    p_batch = sub.add_parser("batch", help="Geocodificar um CSV de endereços")
-    p_batch.add_argument("input", help="Arquivo CSV de entrada")
+    p_batch = sub.add_parser("batch", help="Geocodificar um CSV ou XLSX de endereços")
+    p_batch.add_argument("input", help="Arquivo de entrada (.csv ou .xlsx)")
     p_batch.add_argument("--column", "-col", default=None, help="Nome da coluna de endereços (padrão: primeira coluna)")
     p_batch.add_argument("--country", "-c", help="País (ex: br, fr, us)")
     p_batch.add_argument("--lat", type=float, help="Latitude de viés de proximidade")
     p_batch.add_argument("--lon", type=float, help="Longitude de viés de proximidade")
+    p_batch.add_argument("--skip-empty", action="store_true", help="Ignorar linhas com endereço vazio em vez de interromper")
     p_batch.add_argument("--delay", "-d", type=float, default=0.11, help="Segundos entre requisições (padrão: 0.11)")
-    p_batch.add_argument("--output", "-o", help="Caminho de saída personalizado")
+    p_batch.add_argument("--output", "-o", help="Caminho de saída (.csv ou .xlsx)")
 
     # --- map ---
-    p_map = sub.add_parser("map", help="Visualizar CSV geocodificado em mapa interativo")
-    p_map.add_argument("input", help="CSV geocodificado (saída do comando batch)")
+    p_map = sub.add_parser("map", help="Visualizar CSV/XLSX geocodificado em mapa interativo")
+    p_map.add_argument("input", help="Arquivo geocodificado (saída do comando batch)")
     p_map.add_argument("--address-col", default="address", help="Coluna do endereço original (padrão: address)")
     p_map.add_argument("--no-cluster", action="store_true", help="Desativar agrupamento de marcadores")
     p_map.add_argument("--no-browser", action="store_true", help="Não abrir o mapa no navegador")
-    p_map.add_argument("--output", "-o", help="Caminho de saída personalizado")
+    p_map.add_argument("--output", "-o", help="Caminho de saída do HTML")
 
     args = parser.parse_args()
 

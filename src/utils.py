@@ -16,9 +16,12 @@ def load_dotenv(path=".env"):
         pass
 
 
-def make_output_path(input_path: str, ext: str) -> str:
-    stem = Path(input_path).stem
+def make_output_path(input_path: str, ext: str = None) -> str:
+    """Build a timestamped output path. ext defaults to the input file's extension."""
+    p = Path(input_path)
+    stem = p.stem
+    resolved_ext = ext or p.suffix.lstrip(".")
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     output_dir = Path(__file__).parent.parent / "output"
     output_dir.mkdir(exist_ok=True)
-    return str(output_dir / f"{stem}_{timestamp}.{ext}")
+    return str(output_dir / f"{stem}_{timestamp}.{resolved_ext}")
