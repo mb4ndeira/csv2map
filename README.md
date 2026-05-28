@@ -45,8 +45,9 @@ O resultado é salvo em `output/` com o mesmo formato do arquivo de entrada. Par
 | `--column` | Nome da coluna de endereços (padrão: primeira coluna) |
 | `--country` | Restringir resultados a um país, ex: `br`, `fr`, `us` |
 | `--lat` / `--lon` | Viesar resultados para uma coordenada específica |
+| `--workers` | Requisições paralelas (padrão: inferido pelo número de CPUs, máximo 10) |
+| `--delay` | Segundos entre envios (padrão: `0.11` ≈ 540 req/min) |
 | `--skip-empty` | Ignorar linhas com endereço vazio em vez de interromper |
-| `--delay` | Segundos entre requisições (padrão: `0.11` ≈ 550 req/min) |
 | `--output` | Caminho de saída (`.csv` ou `.xlsx`) |
 
 ### 3. Visualizar

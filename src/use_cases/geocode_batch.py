@@ -1,5 +1,18 @@
+import os
 import sys
 import time
+import threading
+from queue import Queue
+from concurrent.futures import ThreadPoolExecutor
+
+_FALLBACK_WORKERS = 5
+
+
+def _resolve_workers(workers: int | None) -> int:
+    if workers is not None:
+        return workers
+    cpu = os.cpu_count()
+    return min((cpu or _FALLBACK_WORKERS) * 2, 10)
 
 from pydantic import ValidationError
 
@@ -29,6 +42,7 @@ def run(
     country: str = None,
     proximity: str = "ip",
     delay: float = 0.11,
+    workers: int | None = None,
     skip_empty: bool = False,
 ) -> None:
     fieldnames, rows = read_table(input_path)
@@ -56,28 +70,61 @@ def run(
             sys.exit("Erro: todas as linhas estão vazias, nada a geocodificar.")
 
     total = len(rows)
-    print(f"Geocodificando {total} linhas de '{input_path}' …\n")
+    resolved_workers = _resolve_workers(workers)
+    print(f"Geocodificando {total} linhas com {resolved_workers} workers de '{input_path}' …\n")
 
     out_fields = fieldnames + GEOCODE_COLUMNS
-    results = []
-    errors = 0
 
-    for i, row in enumerate(rows, 1):
-        address = row.get(address_column, "")
-        result: GeocodedAddress = geocode(address, country=country, proximity=proximity)
+    # Submission runs in a background thread (rate-limited by delay).
+    # Each future posts to completed_queue when done, so the main thread
+    # can update the progress bar as results arrive instead of waiting for
+    # all submissions to finish first.
+    completed_queue: Queue = Queue()
 
-        if result.gc_error:
-            errors += 1
+    def _submit_all(executor):
+        for i, row in enumerate(rows):
+            address = row.get(address_column, "")
 
-        results.append({**row, **result.to_flat_dict()})
+            def _on_done(fut, idx=i, r=row, addr=address):
+                try:
+                    result = fut.result()
+                except Exception as exc:
+                    result = GeocodedAddress(gc_error=str(exc))
+                completed_queue.put((idx, r, addr, result))
 
-        status = "✗" if result.gc_error else "✓"
-        bar_filled = int(30 * i / total)
-        bar = "█" * bar_filled + "░" * (30 - bar_filled)
-        print(f"\r[{bar}] {i}/{total}  {status} {address[:50]:<50}", end="", flush=True)
+            fut = executor.submit(geocode, address, country=country, proximity=proximity)
+            fut.add_done_callback(_on_done)
+            if i < total - 1:
+                time.sleep(delay)
 
-        if i < total:
-            time.sleep(delay)
+    executor = ThreadPoolExecutor(max_workers=resolved_workers)
+    try:
+        submit_thread = threading.Thread(target=_submit_all, args=(executor,), daemon=True)
+        submit_thread.start()
+
+        results_map: dict[int, dict] = {}
+        errors = 0
+        completed = 0
+
+        while completed < total:
+            idx, row, address, result = completed_queue.get()
+
+            if result.gc_error:
+                errors += 1
+
+            results_map[idx] = {**row, **result.to_flat_dict()}
+            completed += 1
+
+            status = "✗" if result.gc_error else "✓"
+            bar_filled = int(30 * completed / total)
+            bar = "█" * bar_filled + "░" * (30 - bar_filled)
+            print(f"\r[{bar}] {completed}/{total}  {status} {address[:50]:<50}", end="", flush=True)
+
+        submit_thread.join()
+    finally:
+        executor.shutdown(wait=True)
+
+    results = [results_map[i] for i in range(total)]
 
     print(f"\n\nConcluído. {total - errors}/{total} geocodificados, {errors} com erro.")
 

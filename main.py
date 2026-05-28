@@ -50,6 +50,7 @@ def cmd_batch(args):
         country=args.country,
         proximity=proximity,
         delay=args.delay,
+        workers=args.workers,
         skip_empty=args.skip_empty,
     )
 
@@ -89,8 +90,9 @@ def main():
     p_batch.add_argument("--country", "-c", help="País (ex: br, fr, us)")
     p_batch.add_argument("--lat", type=float, help="Latitude de viés de proximidade")
     p_batch.add_argument("--lon", type=float, help="Longitude de viés de proximidade")
+    p_batch.add_argument("--workers", "-w", type=int, default=None, help="Requisições paralelas (padrão: inferido pelo número de CPUs)")
     p_batch.add_argument("--skip-empty", action="store_true", help="Ignorar linhas com endereço vazio em vez de interromper")
-    p_batch.add_argument("--delay", "-d", type=float, default=0.11, help="Segundos entre requisições (padrão: 0.11)")
+    p_batch.add_argument("--delay", "-d", type=float, default=0.11, help="Segundos entre envios (padrão: 0.11 ≈ 540 req/min)")
     p_batch.add_argument("--output", "-o", help="Caminho de saída (.csv ou .xlsx)")
 
     # --- map ---
