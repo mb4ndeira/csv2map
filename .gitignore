@@ -1,14 +1,17 @@
-.env
-__pycache__/
+__pycache__
 *.pyc
 *.pyo
-*.csv
-!sample_addresses.csv
 .python-version
-output/
+.DS_Store
 
 # packaging
 *.egg-info/
 dist/
 build/
 .eggs/
+
+# secrets
+.env
+.*
+
+/output

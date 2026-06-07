@@ -1,0 +1,2 @@
+- colocar os três grupos
+- sobrepor a proporção de população

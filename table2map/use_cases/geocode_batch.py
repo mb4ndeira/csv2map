@@ -1,4 +1,6 @@
+import math
 import os
+import statistics
 import sys
 import time
 import threading
@@ -16,10 +18,51 @@ def _resolve_workers(workers: int | None) -> int:
 
 from pydantic import ValidationError
 
-from src.domain.entities import Address, GeocodedAddress, GEOCODE_COLUMNS
-from src.infrastructure.geocoding.mapbox import geocode
-from src.infrastructure.io.reader import read_table
-from src.infrastructure.io.writer import write_table
+from table2map.domain.entities import Address, GeocodedAddress, GEOCODE_COLUMNS
+from table2map.infrastructure.geocoding.mapbox import geocode
+from table2map.infrastructure.io.reader import read_table
+from table2map.infrastructure.io.writer import write_table
+
+
+def _report_outliers(results: list[dict], address_column: str, threshold_km: float = 50) -> None:
+    valid = []
+    for r in results:
+        try:
+            lat = float(r.get("gc_latitude") or "")
+            lon = float(r.get("gc_longitude") or "")
+            valid.append((lat, lon, r))
+        except (TypeError, ValueError):
+            continue
+
+    if len(valid) < 3:
+        return
+
+    lats = [v[0] for v in valid]
+    lons = [v[1] for v in valid]
+    med_lat = statistics.median(lats)
+    med_lon = statistics.median(lons)
+
+    def _km(lat, lon):
+        dlat = (lat - med_lat) * 111
+        dlon = (lon - med_lon) * 111 * abs(math.cos(math.radians(med_lat)))
+        return (dlat ** 2 + dlon ** 2) ** 0.5
+
+    outliers = []
+    for lat, lon, r in valid:
+        d = _km(lat, lon)
+        if d > threshold_km:
+            outliers.append((d, r.get(address_column, ""), r.get("gc_full_address", ""), lat, lon))
+
+    if not outliers:
+        return
+
+    outliers.sort(reverse=True)
+    print(f"\n⚠  {len(outliers)} endereço(s) geocodificados a mais de {threshold_km:.0f} km do cluster — revisar manualmente:")
+    print(f"  {'Endereço original':<45} {'Geocodificado como':<45} {'Dist':>6}")
+    print(f"  {'-' * 100}")
+    for d, orig, geocoded, lat, lon in outliers:
+        print(f"  {orig[:44]:<45} {geocoded[:44]:<45} {d:>5.0f} km")
+    print()
 
 
 def _resolve_column(fieldnames: list[str], column: str | None) -> str:
@@ -130,3 +173,4 @@ def run(
 
     write_table(output_path, out_fields, results)
     print(f"Resultado salvo em '{output_path}'.")
+    _report_outliers(results, address_column)

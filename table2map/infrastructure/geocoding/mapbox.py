@@ -3,7 +3,7 @@ import json
 import urllib.request
 import urllib.parse
 
-from src.domain.entities import GeocodedAddress
+from table2map.domain.entities import GeocodedAddress
 
 
 def geocode(search_text: str, country: str = None, proximity: str = "ip") -> GeocodedAddress:

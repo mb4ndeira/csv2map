@@ -2,7 +2,6 @@ annotated-types==0.7.0
 branca==0.8.2
 certifi==2026.5.20
 charset-normalizer==3.4.7
--e git+ssh://git@github.com/mb4ndeira/csv2map.git@5532a30bbf93a1cff0194149381278b4bd997729#egg=csv2map
 et_xmlfile==2.0.0
 folium==0.20.0
 idna==3.17
@@ -17,3 +16,4 @@ typing-inspection==0.4.2
 typing_extensions==4.15.0
 urllib3==2.7.0
 xyzservices==2026.3.0
+-e .

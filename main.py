@@ -11,13 +11,13 @@ Comandos:
 import sys
 import argparse
 
-from src.utils import load_dotenv, make_output_path
+from table2map.utils import load_dotenv, make_output_path
 
 load_dotenv()
 
 
 def cmd_geocode(args):
-    from src.use_cases.geocode_single import run
+    from table2map.use_cases.geocode_single import run
 
     query = " ".join(args.query)
     proximity = f"{args.lon},{args.lat}" if (args.lat and args.lon) else "ip"
@@ -38,7 +38,7 @@ def cmd_geocode(args):
 
 
 def cmd_batch(args):
-    from src.use_cases.geocode_batch import run
+    from table2map.use_cases.geocode_batch import run
 
     proximity = f"{args.lon},{args.lat}" if (args.lat and args.lon) else "ip"
     output = args.output or make_output_path(args.input)
@@ -56,7 +56,7 @@ def cmd_batch(args):
 
 
 def cmd_map(args):
-    from src.use_cases.render_map import run
+    from table2map.use_cases.render_map import run
 
     output = args.output or make_output_path(args.input, ext="html")
 
@@ -66,6 +66,10 @@ def cmd_map(args):
         address_col=args.address_col,
         cluster=not args.no_cluster,
         open_browser=not args.no_browser,
+        tiles=args.tiles,
+        boundaries=args.boundaries,
+        hue=args.hue,
+        bbox_padding=args.bbox_padding,
     )
 
 
@@ -101,6 +105,10 @@ def main():
     p_map.add_argument("--address-col", default="address", help="Coluna do endereço original (padrão: address)")
     p_map.add_argument("--no-cluster", action="store_true", help="Desativar agrupamento de marcadores")
     p_map.add_argument("--no-browser", action="store_true", help="Não abrir o mapa no navegador")
+    p_map.add_argument("--tiles", "-t", default="voyager", help="Mapa base: voyager (padrão), positron, dark, osm, satellite, esri")
+    p_map.add_argument("--boundaries", "-b", default=None, help="Caminho para GeoJSON de bairros, ou 'auto' para baixar automaticamente")
+    p_map.add_argument("--bbox-padding", type=float, default=0.05, help="Graus de margem ao redor dos pontos para baixar bairros (padrão: 0.05 ≈ 5 km)")
+    p_map.add_argument("--hue", default="teal", help="Tom dos marcadores: teal (padrão), blue, indigo, green, purple, orange, red, pink")
     p_map.add_argument("--output", "-o", help="Caminho de saída do HTML")
 
     args = parser.parse_args()
