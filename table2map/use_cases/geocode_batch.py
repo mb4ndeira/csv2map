@@ -87,6 +87,7 @@ def run(
     delay: float = 0.11,
     workers: int | None = None,
     skip_empty: bool = False,
+    dry_run: bool = False,
 ) -> None:
     fieldnames, rows = read_table(input_path)
 
@@ -114,6 +115,19 @@ def run(
 
     total = len(rows)
     resolved_workers = _resolve_workers(workers)
+
+    if dry_run:
+        token_ok = bool(os.environ.get("MAPBOX_ACCESS_TOKEN"))
+        print("Dry-run — configuração validada, nenhuma requisição será feita:")
+        print(f"  Entrada:   {input_path} ({total} linha(s), coluna '{address_column}')")
+        print(f"  Token:     {'OK' if token_ok else 'ausente — defina MAPBOX_ACCESS_TOKEN'}")
+        print(f"  Workers:   {resolved_workers}")
+        print(f"  Delay:     {delay}s")
+        print(f"  Saída:     {output_path}")
+        if not token_ok:
+            sys.exit(1)
+        return
+
     print(f"Geocodificando {total} linhas com {resolved_workers} workers de '{input_path}' …\n")
 
     out_fields = fieldnames + GEOCODE_COLUMNS

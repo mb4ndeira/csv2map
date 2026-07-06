@@ -41,7 +41,9 @@ def cmd_batch(args):
     from table2map.use_cases.geocode_batch import run
 
     proximity = f"{args.lon},{args.lat}" if (args.lat and args.lon) else "ip"
-    output = args.output or make_output_path(args.input)
+    output = args.output or (
+        "(gerado automaticamente)" if args.dry_run else make_output_path(args.input)
+    )
 
     run(
         input_path=args.input,
@@ -52,6 +54,7 @@ def cmd_batch(args):
         delay=args.delay,
         workers=args.workers,
         skip_empty=args.skip_empty,
+        dry_run=args.dry_run,
     )
 
 
@@ -98,6 +101,7 @@ def main():
     p_batch.add_argument("--skip-empty", action="store_true", help="Ignorar linhas com endereço vazio em vez de interromper")
     p_batch.add_argument("--delay", "-d", type=float, default=0.11, help="Segundos entre envios (padrão: 0.11 ≈ 540 req/min)")
     p_batch.add_argument("--output", "-o", help="Caminho de saída (.csv ou .xlsx)")
+    p_batch.add_argument("--dry-run", action="store_true", help="Validar entrada, coluna e token sem geocodificar nem escrever saída")
 
     # --- map ---
     p_map = sub.add_parser("map", help="Visualizar CSV/XLSX geocodificado em mapa interativo")

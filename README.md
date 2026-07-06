@@ -49,6 +49,7 @@ O resultado é salvo em `output/` com o mesmo formato do arquivo de entrada. Par
 | `--delay` | Segundos entre envios (padrão: `0.11` ≈ 540 req/min) |
 | `--skip-empty` | Ignorar linhas com endereço vazio em vez de interromper |
 | `--output` | Caminho de saída (`.csv` ou `.xlsx`) |
+| `--dry-run` | Validar entrada, coluna e token sem geocodificar nem escrever saída |
 
 ### 3. Visualizar
 
