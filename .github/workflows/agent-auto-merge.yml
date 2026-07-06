@@ -8,6 +8,9 @@ jobs:
   auto-merge:
     if: contains(github.event.pull_request.labels.*.name, 'auto-verified')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Auto-merge
         uses: pascalgn/automerge-action@v0.16.4
