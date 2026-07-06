@@ -12,6 +12,8 @@ build/
 
 # secrets
 .env
-.*
+.env.*
+.DS_Store
+.python-version
 
 /output
