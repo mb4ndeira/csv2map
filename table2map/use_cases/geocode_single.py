@@ -1,5 +1,5 @@
 from table2map.domain.entities import GeocodedAddress
-from table2map.infrastructure.geocoding.mapbox import geocode
+from table2map.infrastructure.geocoding.acme import geocode
 
 
 def run(search_text: str, country: str = None, proximity: str = "ip") -> GeocodedAddress:

@@ -12,9 +12,9 @@ Geocodifique um CSV de endereços em coordenadas e CEP, e visualize-os em um map
 # Instalar o pacote e suas dependências
 pip install -e .
 
-# Adicionar o token do Mapbox ao .env (obtenha em account.mapbox.com/tokens)
+# Adicionar a chave do AcmeGeocoder ao .env
 cp .env.example .env
-# edite o .env e cole seu token
+# edite o .env e cole sua chave de API
 ```
 
 ---
@@ -90,13 +90,13 @@ O CSV geocodificado mantém todas as colunas originais e adiciona:
 | `gc_country` | País |
 | `gc_latitude` / `gc_longitude` | Coordenadas |
 | `gc_type` | Tipo do resultado (`address`, `street`, `poi`, …) |
-| `gc_confidence` | Confiança do match do Mapbox |
+| `gc_confidence` | Confiança do match do AcmeGeocoder |
 | `gc_error` | Vazio se bem-sucedido; mensagem de erro caso contrário |
 
 ---
 
 ## Observações
 
-- O plano gratuito do Mapbox permite **100.000 requisições/mês**. Acompanhe o uso em `account.mapbox.com`.
+- Acompanhe o uso e os limites de taxa em sua conta AcmeGeocoder.
 - Linhas que falham na geocodificação são mantidas no CSV de saída com `gc_error` preenchido — aparecem como marcadores vermelhos no mapa.
 - Para arquivos grandes, aumente o `--delay` para respeitar os limites de taxa da API.

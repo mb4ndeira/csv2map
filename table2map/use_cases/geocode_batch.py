@@ -19,7 +19,7 @@ def _resolve_workers(workers: int | None) -> int:
 from pydantic import ValidationError
 
 from table2map.domain.entities import Address, GeocodedAddress, GEOCODE_COLUMNS
-from table2map.infrastructure.geocoding.mapbox import geocode
+from table2map.infrastructure.geocoding.acme import geocode
 from table2map.infrastructure.io.reader import read_table
 from table2map.infrastructure.io.writer import write_table
 
@@ -117,10 +117,10 @@ def run(
     resolved_workers = _resolve_workers(workers)
 
     if dry_run:
-        token_ok = bool(os.environ.get("MAPBOX_ACCESS_TOKEN"))
+        token_ok = bool(os.environ.get("ACME_GEOCODER_API_KEY"))
         print("Dry-run — configuração validada, nenhuma requisição será feita:")
         print(f"  Entrada:   {input_path} ({total} linha(s), coluna '{address_column}')")
-        print(f"  Token:     {'OK' if token_ok else 'ausente — defina MAPBOX_ACCESS_TOKEN'}")
+        print(f"  Token:     {'OK' if token_ok else 'ausente — defina ACME_GEOCODER_API_KEY'}")
         print(f"  Workers:   {resolved_workers}")
         print(f"  Delay:     {delay}s")
         print(f"  Saída:     {output_path}")
